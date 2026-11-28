@@ -1,0 +1,362 @@
+{
+  "help": {
+    "categorie": "general",
+    "niveau": "seconde",
+    "resume": "Affiche l'aide générale ou les détails d'une commande.",
+    "syntaxe": "help(commande=None)",
+    "description": "Liste toutes les commandes disponibles selon le niveau scolaire et l'exercice en cours, ou détaille une commande précise.",
+    "exemple": "help('plot_velocity')"
+  },
+  "set_level": {
+    "categorie": "general",
+    "niveau": "seconde",
+    "resume": "Définit le niveau scolaire (seconde, premiere, terminale, superieur).",
+    "syntaxe": "set_level(niveau)",
+    "description": "Filtre l'affichage de l'aide en masquant les notions hors programme.",
+    "exemple": "set_level('premiere')"
+  },
+  "get_level": {
+    "categorie": "general",
+    "niveau": "seconde",
+    "resume": "Affiche le niveau scolaire actuellement actif.",
+    "syntaxe": "get_level()",
+    "description": "Retourne et affiche le niveau scolaire configuré dans la session.",
+    "exemple": "get_level()"
+  },
+  "undo": {
+    "categorie": "general",
+    "niveau": "seconde",
+    "resume": "Annule la dernière modification effectuée sur les graphiques.",
+    "syntaxe": "undo()",
+    "description": "Restaure l'état précédent de la session (jusqu'à 20 étapes en arrière).",
+    "exemple": "undo()"
+  },
+  "clear_all": {
+    "categorie": "general",
+    "niveau": "seconde",
+    "resume": "Réinitialise complètement tous les graphiques de la session.",
+    "syntaxe": "clear_all()",
+    "description": "Supprime tous les graphiques en mémoire et remet la session à zéro.",
+    "exemple": "clear_all()"
+  },
+  "save_session": {
+    "categorie": "general",
+    "niveau": "seconde",
+    "resume": "Sauvegarde toute la session dans un fichier JSON.",
+    "syntaxe": "save_session(fichier='session_meca.json')",
+    "description": "Enregistre tous les graphiques, pointages et vecteurs dans un fichier local.",
+    "exemple": "save_session('tp_chute_libre.json')"
+  },
+  "load_session": {
+    "categorie": "general",
+    "niveau": "seconde",
+    "resume": "Charge une session précédemment sauvegardée.",
+    "syntaxe": "load_session(fichier='session_meca.json')",
+    "description": "Restaure tous les graphiques et paramètres depuis un fichier JSON.",
+    "exemple": "load_session('tp_chute_libre.json')"
+  },
+  "create_graph": {
+    "categorie": "graphiques",
+    "niveau": "seconde",
+    "resume": "Crée un nouveau graphique et le sélectionne.",
+    "syntaxe": "create_graph(nom, titre=None, x_label='x (m)', y_label='y (m)')",
+    "description": "Initialise un nouvel espace graphique isolé et le définit comme graphique actif.",
+    "exemple": "create_graph('trajectoire', titre='Chute parabolique')"
+  },
+  "select_graph": {
+    "categorie": "graphiques",
+    "niveau": "seconde",
+    "resume": "Sélectionne un graphique existant comme graphique actif.",
+    "syntaxe": "select_graph(nom)",
+    "description": "Bascule le travail sur un autre graphique déjà créé en mémoire.",
+    "exemple": "select_graph('trajectoire')"
+  },
+  "delete_graph": {
+    "categorie": "graphiques",
+    "niveau": "seconde",
+    "resume": "Supprime un graphique de la mémoire.",
+    "syntaxe": "delete_graph(nom)",
+    "description": "Efface définitivement le graphique nommé de la session.",
+    "exemple": "delete_graph('brouillon')"
+  },
+  "clone_graph": {
+    "categorie": "graphiques",
+    "niveau": "seconde",
+    "resume": "Duplique un graphique existant sous un nouveau nom.",
+    "syntaxe": "clone_graph(source, destination)",
+    "description": "Crée une copie indépendante d'un graphique avec un nouvel identifiant interne.",
+    "exemple": "clone_graph('trajectoire', 'trajectoire_avec_forces')"
+  },
+  "list_graphs": {
+    "categorie": "graphiques",
+    "niveau": "seconde",
+    "resume": "Liste tous les graphiques présents en mémoire.",
+    "syntaxe": "list_graphs()",
+    "description": "Affiche le nom, l'identifiant et le contenu de chaque graphique (l'astérisque indique l'actif).",
+    "exemple": "list_graphs()"
+  },
+  "add_pointage": {
+    "categorie": "pointage",
+    "niveau": "seconde",
+    "resume": "Ajoute manuellement une série de coordonnées (t, x, y).",
+    "syntaxe": "add_pointage(nom, t, x, y, couleur='blue', marqueur='o')",
+    "description": "Enregistre les listes de temps et de positions d'un mobile sur le graphique actif.",
+    "exemple": "add_pointage('M', [0, 0.1, 0.2], [0, 0.5, 1.0], [0, 0.4, 0.6])"
+  },
+  "import_csv": {
+    "categorie": "pointage",
+    "niveau": "seconde",
+    "resume": "Importe un pointage depuis un fichier CSV.",
+    "syntaxe": "import_csv(fichier, nom='M', sep=';', t_col=0, x_col=1, y_col=2, skip_header=1)",
+    "description": "Lit un tableau de mesures CSV et crée le pointage correspondant sur le graphique actif.",
+    "exemple": "import_csv('mesures.csv', nom='Bille')"
+  },
+  "import_avimeca": {
+    "categorie": "pointage",
+    "niveau": "seconde",
+    "resume": "Importe un fichier texte exporté depuis Aviméca.",
+    "syntaxe": "import_avimeca(fichier, nom='M')",
+    "description": "Importe directement les colonnes t, x, y d'un export tabulé Aviméca.",
+    "exemple": "import_avimeca('pointage_avimeca.txt')"
+  },
+  "import_latis": {
+    "categorie": "pointage",
+    "niveau": "seconde",
+    "resume": "Importe un fichier CSV exporté depuis Latis-Pro.",
+    "syntaxe": "import_latis(fichier, nom='M')",
+    "description": "Importe directement les données d'un export Latis-Pro.",
+    "exemple": "import_latis('export_latis.csv')"
+  },
+  "import_regressi": {
+    "categorie": "pointage",
+    "niveau": "seconde",
+    "resume": "Importe un fichier texte exporté depuis Regressi.",
+    "syntaxe": "import_regressi(fichier, nom='M')",
+    "description": "Importe les colonnes temps et positions depuis un export Regressi.",
+    "exemple": "import_regressi('export_regressi.txt')"
+  },
+  "export_csv": {
+    "categorie": "pointage",
+    "niveau": "seconde",
+    "resume": "Exporte un pointage vers un fichier CSV.",
+    "syntaxe": "export_csv(fichier='export_pointage.csv', nom=None)",
+    "description": "Sauvegarde les colonnes t, x, y d'un pointage au format CSV standard.",
+    "exemple": "export_csv('donnees_propres.csv', nom='M')"
+  },
+  "generate_parabola": {
+    "categorie": "pointage",
+    "niveau": "seconde",
+    "resume": "Génère un pointage théorique de chute libre parabolique.",
+    "syntaxe": "generate_parabola(nom='M', v0=10.0, angle_deg=45.0, x0=0.0, y0=0.0, g_val=9.81, dt=0.05, duree=1.5)",
+    "description": "Simule le mouvement d'un projectile dans un champ de pesanteur uniforme.",
+    "exemple": "generate_parabola('Projectile', v0=12, angle_deg=60)"
+  },
+  "generate_circular": {
+    "categorie": "pointage",
+    "niveau": "seconde",
+    "resume": "Génère un pointage théorique de mouvement circulaire uniforme.",
+    "syntaxe": "generate_circular(nom='M', rayon=1.0, omega=2.0, x_c=0.0, y_c=0.0, dt=0.05, duree=3.14)",
+    "description": "Simule la trajectoire circulaire d'un point à vitesse angulaire constante.",
+    "exemple": "generate_circular('Satellite', rayon=2.0, omega=1.5)"
+  },
+  "get_kinematics": {
+    "categorie": "cinematique",
+    "niveau": "premiere",
+    "resume": "Calcule les tableaux numériques t, x, y, vx, vy, ax, ay.",
+    "syntaxe": "get_kinematics(nom='M')",
+    "description": "Effectue la dérivation numérique centrée des positions pour obtenir vitesses et accélérations.",
+    "exemple": "t, x, y, vx, vy, ax, ay = get_kinematics('M')"
+  },
+  "plot_velocity": {
+    "categorie": "cinematique",
+    "niveau": "seconde",
+    "resume": "Trace les vecteurs vitesse v sur la trajectoire.",
+    "syntaxe": "plot_velocity(nom='M', pas=1, echelle=0.1, couleur='green')",
+    "description": "Affiche les vecteurs vitesse tangents à la trajectoire avec l'échelle choisie.",
+    "exemple": "plot_velocity('M', pas=2, echelle=0.08)"
+  },
+  "plot_delta_v": {
+    "categorie": "cinematique",
+    "niveau": "premiere",
+    "resume": "Trace les vecteurs variation de vitesse Δv.",
+    "syntaxe": "plot_delta_v(nom='M', indices=None, echelle=0.2, couleur='red')",
+    "description": "Calcule et représente Δv(i) = v(i+1) - v(i-1) aux positions sélectionnées.",
+    "exemple": "plot_delta_v('M', indices=[2, 4, 6], echelle=0.3)"
+  },
+  "plot_acceleration": {
+    "categorie": "cinematique",
+    "niveau": "terminale",
+    "resume": "Trace les vecteurs accélération a sur la trajectoire.",
+    "syntaxe": "plot_acceleration(nom='M', pas=1, echelle=0.05, couleur='purple')",
+    "description": "Affiche les vecteurs accélération instantanée le long de la trajectoire.",
+    "exemple": "plot_acceleration('M', pas=2, echelle=0.04)"
+  },
+  "plot_hodograph": {
+    "categorie": "cinematique",
+    "niveau": "terminale",
+    "resume": "Crée le graphique de l'hodographe des vitesses.",
+    "syntaxe": "plot_hodograph(nom='M', nom_graph='Hodographe')",
+    "description": "Trace tous les vecteurs vitesse depuis une origine commune dans un nouveau graphique.",
+    "exemple": "plot_hodograph('M')"
+  },
+  "set_mass": {
+    "categorie": "dynamique",
+    "niveau": "premiere",
+    "resume": "Définit la masse du système étudié (en kg).",
+    "syntaxe": "set_mass(m)",
+    "description": "Enregistre la masse m dans les constantes du graphique actif pour les calculs de forces et d'énergies.",
+    "exemple": "set_mass(0.250)"
+  },
+  "set_gravity": {
+    "categorie": "dynamique",
+    "niveau": "seconde",
+    "resume": "Définit l'intensité de la pesanteur g (en m/s²).",
+    "syntaxe": "set_gravity(g_val=9.81)",
+    "description": "Modifie la valeur de g utilisée pour le calcul du poids et de l'énergie potentielle.",
+    "exemple": "set_gravity(1.62)"
+  },
+  "plot_sum_forces": {
+    "categorie": "dynamique",
+    "niveau": "terminale",
+    "resume": "Trace le vecteur somme des forces ΣF = m·a.",
+    "syntaxe": "plot_sum_forces(nom='M', pas=1, echelle=0.05, couleur='orange')",
+    "description": "Applique la deuxième loi de Newton pour représenter la résultante des forces.",
+    "exemple": "plot_sum_forces('M', pas=2, echelle=0.1)"
+  },
+  "plot_weight": {
+    "categorie": "dynamique",
+    "niveau": "seconde",
+    "resume": "Trace le vecteur poids P = m·g.",
+    "syntaxe": "plot_weight(nom='M', pas=1, echelle=0.05, couleur='brown')",
+    "description": "Représente le vecteur poids vertical vers le bas aux positions du mobile.",
+    "exemple": "plot_weight('M', pas=3, echelle=0.1)"
+  },
+  "plot_energies": {
+    "categorie": "dynamique",
+    "niveau": "premiere",
+    "resume": "Trace l'évolution temporelle de Ec, Epp et Em.",
+    "syntaxe": "plot_energies(nom='M', nom_graph='Bilan_Energetique')",
+    "description": "Crée un nouveau graphique affichant l'énergie cinétique, potentielle de pesanteur et mécanique.",
+    "exemple": "plot_energies('M')"
+  },
+  "check_kepler_areas": {
+    "categorie": "dynamique",
+    "niveau": "terminale",
+    "resume": "Vérifie la deuxième loi de Kepler (loi des aires).",
+    "syntaxe": "check_kepler_areas(nom='M', centre=(0.0, 0.0), dt_indices=2)",
+    "description": "Colorie les secteurs balayés pendant des durées égales et affiche l'aire moyenne.",
+    "exemple": "check_kepler_areas('Planete', centre=(0, 0), dt_indices=3)"
+  },
+  "plot_time_graphs": {
+    "categorie": "modelisation",
+    "niveau": "terminale",
+    "resume": "Génère les 4 graphiques horaires x(t), y(t), vx(t) et vy(t).",
+    "syntaxe": "plot_time_graphs(nom='M')",
+    "description": "Crée automatiquement quatre graphiques distincts pour étudier les équations horaires.",
+    "exemple": "plot_time_graphs('M')"
+  },
+  "fit_model": {
+    "categorie": "modelisation",
+    "niveau": "seconde",
+    "resume": "Ajuste un modèle mathématique (affine, parabole, sinus) sur les données.",
+    "syntaxe": "fit_model(nom='M', modele='affine', axe='y_x')",
+    "description": "Calcule la régression et affiche l'équation du modèle sur le graphique actif.",
+    "exemple": "fit_model('M', modele='parabole', axe='y_x')"
+  },
+  "set_title": {
+    "categorie": "mise_en_page",
+    "niveau": "seconde",
+    "resume": "Modifie le titre du graphique actif.",
+    "syntaxe": "set_title(titre)",
+    "description": "Définit le titre affiché en haut du graphique.",
+    "exemple": "set_title('Trajectoire du ballon')"
+  },
+  "set_labels": {
+    "categorie": "mise_en_page",
+    "niveau": "seconde",
+    "resume": "Définit les légendes des axes X et Y.",
+    "syntaxe": "set_labels(x_label, y_label)",
+    "description": "Modifie les noms et unités affichés sur les axes horizontal et vertical.",
+    "exemple": "set_labels('Temps (s)', 'Altitude y (m)')"
+  },
+  "set_limits": {
+    "categorie": "mise_en_page",
+    "niveau": "seconde",
+    "resume": "Fixe les bornes d'affichage des axes X et Y.",
+    "syntaxe": "set_limits(xmin, xmax, ymin, ymax)",
+    "description": "Impose un cadrage précis sur le graphique actif.",
+    "exemple": "set_limits(0, 5, 0, 3)"
+  },
+  "set_equal_aspect": {
+    "categorie": "mise_en_page",
+    "niveau": "seconde",
+    "resume": "Active ou désactive l'échelle orthonormée (1:1).",
+    "syntaxe": "set_equal_aspect(actif=True)",
+    "description": "Garantit que 1 mètre en X a la même longueur à l'écran que 1 mètre en Y.",
+    "exemple": "set_equal_aspect(True)"
+  },
+  "add_text": {
+    "categorie": "mise_en_page",
+    "niveau": "seconde",
+    "resume": "Ajoute une annotation textuelle aux coordonnées (x, y).",
+    "syntaxe": "add_text(x, y, texte, couleur='black')",
+    "description": "Place un texte libre directement sur le graphique actif.",
+    "exemple": "add_text(1.2, 2.5, 'Sommet S', couleur='red')"
+  },
+  "show_graph": {
+    "categorie": "mise_en_page",
+    "niveau": "seconde",
+    "resume": "Affiche le graphique actif (ou le graphique nommé).",
+    "syntaxe": "show_graph(nom=None)",
+    "description": "Génère et affiche la fenêtre graphique avec tous les pointages, vecteurs et courbes.",
+    "exemple": "show_graph()"
+  },
+  "create_exercise": {
+    "categorie": "exercices",
+    "niveau": "seconde",
+    "resume": "Crée un exercice verrouillé avec code d'accès élève.",
+    "syntaxe": "create_exercise(data, code=None)",
+    "description": "Génère un fichier d'exercice avec consignes, restrictions de commandes et questions auto-corrigées.",
+    "exemple": "create_exercise({'titre': 'TP1', 'cmd': {'cinematique': ['plot_velocity']}}, code='PHY-101')"
+  },
+  "start_exercise": {
+    "categorie": "exercices",
+    "niveau": "seconde",
+    "resume": "Rejoint un exercice avec un code d'accès.",
+    "syntaxe": "start_exercise(code, nom='Élève', prenom='', classe='')",
+    "description": "Charge l'environnement de l'exercice et verrouille les commandes non autorisées.",
+    "exemple": "start_exercise('PHY-101', nom='Dupont', prenom='Alice', classe='1G2')"
+  },
+  "submit_answer": {
+    "categorie": "exercices",
+    "niveau": "seconde",
+    "resume": "Enregistre une réponse numérique ou textuelle à une question.",
+    "syntaxe": "submit_answer(num_question, valeur)",
+    "description": "Stocke la réponse de l'élève avant l'envoi final de la copie.",
+    "exemple": "submit_answer(1, 9.81)"
+  },
+  "submit_exercise": {
+    "categorie": "exercices",
+    "niveau": "seconde",
+    "resume": "Soumet la copie et affiche le résultat de l'auto-correction.",
+    "syntaxe": "submit_exercise()",
+    "description": "Transmet les réponses et les graphiques de l'élève au tableau de bord enseignant.",
+    "exemple": "submit_exercise()"
+  },
+  "exit_exercise": {
+    "categorie": "exercices",
+    "niveau": "seconde",
+    "resume": "Quitte l'exercice en cours et déverrouille toutes les commandes.",
+    "syntaxe": "exit_exercise()",
+    "description": "Revient en mode libre.",
+    "exemple": "exit_exercise()"
+  },
+  "show_dashboard": {
+    "categorie": "exercices",
+    "niveau": "seconde",
+    "resume": "Affiche les copies et scores des élèves pour un exercice.",
+    "syntaxe": "show_dashboard(code)",
+    "description": "Permet à l'enseignant de suivre l'avancement et les résultats des élèves depuis son terminal.",
+    "exemple": "show_dashboard('PHY-101')"
+  }
+}

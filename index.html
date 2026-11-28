@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analyse Mécanique - Terminal Élève</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --text: #e2e8f0;
+      --accent: #38bdf8;
+      --success: #4ade80;
+      --error: #f87171;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .status { color: var(--accent); font-weight: bold; }
+    .toolbar { display: flex; gap: 10px; }
+    button, label.btn {
+      background-color: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+    button:hover, label.btn:hover { background-color: #475569; }
+    #file-upload { display: none; }
+    main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+    #terminal-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      overflow-y: auto;
+    }
+    #output {
+      white-space: pre-wrap;
+      line-height: 1.45;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .line-cmd { color: #94a3b8; }
+    .line-err { color: var(--error); }
+    .line-ok { color: var(--success); }
+    #input-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    #prompt {
+      color: var(--accent);
+      font-weight: bold;
+      padding-top: 2px;
+      user-select: none;
+    }
+    #cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      line-height: 1.45;
+    }
+    #graph-panel {
+      width: 45%;
+      background-color: #0b1120;
+      border-left: 1px solid var(--border);
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    #graph-panel h2 {
+      font-size: 0.95rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .graph-card {
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 8px;
+      text-align: center;
+    }
+    .graph-card img { max-width: 100%; height: auto; display: block; margin: auto; }
+    @media (max-width: 900px) {
+      main { flex-direction: column; }
+      #graph-panel { width: 100%; height: 40%; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>ANALYSE MÉCANIQUE</strong> — <span id="status-text" class="status">Chargement de Python...</span>
+    </div>
+    <div class="toolbar">
+      <label for="file-upload" class="btn" title="Charger un fichier CSV, Aviméca, Latis ou Regressi">Importer un fichier</label>
+      <input type="file" id="file-upload" accept=".csv,.txt,.json">
+      <button id="btn-clear-term">Effacer console</button>
+      <button id="btn-clear-graphs">Effacer graphiques</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="terminal-container" onclick="document.getElementById('cmd-input').focus()">
+      <div id="output"></div>
+      <div id="input-row" style="display: none;">
+        <span id="prompt">[LIBRE:aucun] &gt;</span>
+        <textarea id="cmd-input" rows="1" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+    </section>
+
+    <aside id="graph-panel">
+      <h2>GRAPHIQUES GÉNÉRÉS (show_graph)</h2>
+      <div id="graphs-list">
+        <p style="color: #64748b; font-size: 0.85rem;">Aucun graphique affiché. Utilisez <code>show_graph()</code> dans le terminal.</p>
+      </div>
+    </aside>
+  </main>
+  <script>
+    const outputEl = document.getElementById("output");
+    const inputEl = document.getElementById("cmd-input");
+    const inputRow = document.getElementById("input-row");
+    const promptEl = document.getElementById("prompt");
+    const statusEl = document.getElementById("status-text");
+    const graphsList = document.getElementById("graphs-list");
+    const termContainer = document.getElementById("terminal-container");
+
+    let pyodide = null;
+    let cmdHistory = [];
+    let historyIdx = -1;
+    let multiLineBuffer = "";
+
+    function appendOutput(text, className = "") {
+      const span = document.createElement("span");
+      if (className) span.className = className;
+      span.textContent = text + "\n";
+      outputEl.appendChild(span);
+      termContainer.scrollTop = termContainer.scrollHeight;
+    }
+
+    // Fonction appelée depuis Python lorsque plt.show() est exécuté
+    window.renderMatplotlibImage = function(base64Img) {
+      if (graphsList.querySelector("p")) graphsList.innerHTML = "";
+      const card = document.createElement("div");
+      card.className = "graph-card";
+      const img = document.createElement("img");
+      img.src = "data:image/png;base64," + base64Img;
+      card.appendChild(img);
+      graphsList.prepend(card);
+    };
+
+    async function initEnvironment() {
+      try {
+        pyodide = await loadPyodide({
+          stdout: (msg) => appendOutput(msg),
+          stderr: (msg) => appendOutput(msg, "line-err")
+        });
+
+        statusEl.textContent = "Installation de NumPy, Matplotlib, SciPy...";
+        await pyodide.loadPackage(["numpy", "matplotlib", "scipy"]);
+
+        statusEl.textContent = "Chargement du moteur mécanique...";
+        const [pyRes, jsonRes] = await Promise.all([
+          fetch("analyse_meca.py"),
+          fetch("commandes.json")
+        ]);
+
+        if (!pyRes.ok || !jsonRes.ok) {
+          throw new Error("Impossible de charger analyse_meca.py ou commandes.json.");
+        }
+
+        pyodide.FS.writeFile("analyse_meca.py", await pyRes.text());
+        pyodide.FS.writeFile("commandes.json", await jsonRes.text());
+
+        // Initialisation de Python et redirection de plt.show() vers le navigateur
+        await pyodide.runPythonAsync(`
+import io, base64, js
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import analyse_meca as am
+
+def _custom_show(*args, **kwargs):
+    buf = io.BytesIO()
+    plt.savefig(buf, format="png", dpi=130, bbox_inches="tight")
+    plt.close("all")
+    buf.seek(0)
+    b64 = base64.b64encode(buf.read()).decode("utf-8")
+    js.renderMatplotlibImage(b64)
+
+plt.show = _custom_show
+`);
+
+        statusEl.textContent = "Prêt";
+        statusEl.style.color = "var(--success)";
+        appendOutput("=========================================================", "line-ok");
+        appendOutput("  ANALYSE MÉCANIQUE - TERMINAL EN LIGNE (ÉLÈVE)", "line-ok");
+        appendOutput("  Tapez help() pour voir les commandes ou start_exercise('CODE').", "line-ok");
+        appendOutput("=========================================================\n", "line-ok");
+
+        inputRow.style.display = "flex";
+        inputEl.focus();
+      } catch (err) {
+        statusEl.textContent = "Erreur de chargement";
+        statusEl.style.color = "var(--error)";
+        appendOutput("[Erreur fatale] " + err.message, "line-err");
+      }
+    }
+
+    function updatePrompt() {
+      if (multiLineBuffer) {
+        promptEl.textContent = "... ";
+        return;
+      }
+      const mode = pyodide.runPython("am.session['mode'].upper()");
+      const actif = pyodide.runPython("am.session['actif'] or 'aucun'");
+      promptEl.textContent = `[${mode}:${actif}] >`;
+    }
+
+    async function handleCommand(rawLine) {
+      appendOutput(`${promptEl.textContent} ${rawLine}`, "line-cmd");
+      multiLineBuffer += (multiLineBuffer ? "\n" : "") + rawLine;
+
+      const openP = (multiLineBuffer.match(/\(/g) || []).length - (multiLineBuffer.match(/\)/g) || []).length;
+      const openB = (multiLineBuffer.match(/\{/g) || []).length - (multiLineBuffer.match(/\}/g) || []).length;
+      const openS = (multiLineBuffer.match(/\[/g) || []).length - (multiLineBuffer.match(/\]/g) || []).length;
+
+      if (openP > 0 || openB > 0 || openS > 0) {
+        updatePrompt();
+        return;
+      }
+
+      const codeToRun = multiLineBuffer;
+      multiLineBuffer = "";
+      if (codeToRun.trim()) {
+        cmdHistory.push(codeToRun);
+        historyIdx = cmdHistory.length;
+      }
+
+      pyodide.globals.set("_user_cmd", codeToRun);
+      await pyodide.runPythonAsync("am.executer_commande(_user_cmd)");
+      updatePrompt();
+    }
+
+    // Gestion clavier : Entrée, Shift+Entrée, Historique Flèches Haut/Bas
+    inputEl.addEventListener("keydown", async (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        const val = inputEl.value;
+        inputEl.value = "";
+        inputEl.style.height = "auto";
+        await handleCommand(val);
+      } else if (e.key === "ArrowUp" && inputEl.selectionStart === 0) {
+        if (historyIdx > 0) {
+          historyIdx--;
+          inputEl.value = cmdHistory[historyIdx];
+        }
+      } else if (e.key === "ArrowDown" && inputEl.selectionEnd === inputEl.value.length) {
+        if (historyIdx < cmdHistory.length - 1) {
+          historyIdx++;
+          inputEl.value = cmdHistory[historyIdx];
+        } else {
+          historyIdx = cmdHistory.length;
+          inputEl.value = "";
+        }
+      }
+    });
+
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "auto";
+      inputEl.style.height = inputEl.scrollHeight + "px";
+    });
+
+    // Import de fichier local (CSV / Aviméca / Latis) dans la mémoire virtuelle de Pyodide
+    document.getElementById("file-upload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file || !pyodide) return;
+      const text = await file.text();
+      pyodide.FS.writeFile(file.name, text);
+      appendOutput(`[Système] Fichier '${file.name}' chargé. Vous pouvez l'importer (ex: import_csv('${file.name}')).`, "line-ok");
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-clear-term").addEventListener("click", () => { outputEl.innerHTML = ""; });
+    document.getElementById("btn-clear-graphs").addEventListener("click", () => {
+      graphsList.innerHTML = '<p style="color: #64748b; font-size: 0.85rem;">Aucun graphique affiché.</p>';
+    });
+
+    initEnvironment();
+  </script>
+</body>
+</html>
